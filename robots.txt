@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow:
+
+Sitemap: https://kajarnaklokossou2008.github.io/AGRI_SMART/sitemap.xml
