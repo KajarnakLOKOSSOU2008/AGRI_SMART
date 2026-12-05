@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b1512">
+<title>AgriSmart — Agriculture intelligente</title>
+<style>
+:root{
+  --bg:#0b1512; --bg2:#0e1a15; --card:#12211b; --card2:#16281f; --line:#1f3529;
+  --tx:#e8f3ec; --tx2:#9db8a8; --tx3:#6e8878;
+  --acc:#22c55e; --acc2:#4ade80; --accDark:#166534;
+  --warn:#f59e0b; --danger:#ef4444; --info:#38bdf8; --violet:#a78bfa;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --r:18px; --r-sm:12px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+html[data-theme="light"]{
+  --bg:#f2f7f3; --bg2:#e9f1ea; --card:#ffffff; --card2:#f2f8f3; --line:#dbe7de;
+  --tx:#122117; --tx2:#48604f; --tx3:#77907f;
+  --acc:#16a34a; --acc2:#15803d; --accDark:#dcfce7;
+  --shadow:0 8px 24px rgba(20,60,35,.10);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,"Roboto","Segoe UI",system-ui,sans-serif;
+  background:var(--bg); color:var(--tx);
+  max-width:480px; margin:0 auto; min-height:100vh;
+  display:flex; flex-direction:column; overflow-x:hidden;
+  -webkit-user-select:none; user-select:none;
+}
+button{font-family:inherit;border:none;background:none;color:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;color:inherit}
+
+/* ===== Header ===== */
+header{
+  position:sticky; top:0; z-index:50;
+  background:color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;
+  display:flex; align-items:center; gap:10px;
+}
+.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#1b5e20,#2e7d32);display:grid;place-items:center;font-size:19px;box-shadow:0 4px 10px rgba(34,197,94,.25);flex:none}
+.hd-title{flex:1;min-width:0}
+.hd-title b{font-size:15px;display:block;line-height:1.15}
+.hd-title span{font-size:11px;color:var(--tx2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd-btn{position:relative;width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:17px;flex:none}
+.hd-btn .badge{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;background:var(--danger);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+
+/* ===== Screens ===== */
+main{flex:1;padding:14px 14px calc(86px + var(--safe-b));}
+.screen{display:none;animation:fadein .22s ease}
+.screen.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 12px}
+.sec-head h2{font-size:18px}
+.sec-head .link{font-size:12.5px;color:var(--acc2);font-weight:600}
+
+/* ===== Cards ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
+.card h3{font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h3 .tag{margin-left:auto;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:8px;letter-spacing:.4px}
+.tag.ok{background:rgba(34,197,94,.14);color:var(--acc2)}
+.tag.warn{background:rgba(245,158,11,.15);color:var(--warn)}
+.tag.bad{background:rgba(239,68,68,.15);color:var(--danger)}
+.tag.info{background:rgba(56,189,248,.14);color:var(--info)}
+
+/* Hero weather */
+.hero{
+  background:linear-gradient(140deg,#14532d 0%,#166534 55%,#15803d 100%);
+  border-radius:20px;padding:16px;color:#eafff2;margin-bottom:12px;
+  position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(20,83,45,.35);
+}
+html[data-theme="light"] .hero{color:#f2fff6}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero .wrow{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.hero .wic{font-size:40px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}
+.hero .wt{font-size:34px;font-weight:800;line-height:1}
+.hero .wt small{font-size:15px;font-weight:600;opacity:.85}
+.hero .wdesc{font-size:12.5px;opacity:.9;margin-top:2px}
+.hero .wmeta{display:flex;gap:12px;margin-top:10px;font-size:11.5px;opacity:.95;position:relative;z-index:1;flex-wrap:wrap}
+.hero .wmeta span{background:rgba(255,255,255,.13);padding:4px 9px;border-radius:8px}
+.rainrow{display:flex;gap:8px;margin-top:12px;position:relative;z-index:1}
+.rainchip{flex:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:7px 4px;text-align:center}
+.rainchip b{font-size:13px;display:block}
+.rainchip span{font-size:10px;opacity:.85}
+.rainchip em{font-style:normal;font-size:11px;font-weight:700;display:block;color:#bfe9ff}
+.hero .src{position:absolute;right:10px;bottom:6px;font-size:9.5px;opacity:.6;z-index:1}
+
+/* Sensors */
+.sensor-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sensor{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;position:relative;overflow:hidden}
+.sensor .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;margin-bottom:7px}
+.sensor .val{font-size:21px;font-weight:800;letter-spacing:-.5px}
+.sensor .val small{font-size:11px;font-weight:600;color:var(--tx2);margin-left:2px}
+.sensor .lbl{font-size:11px;color:var(--tx2);margin-top:2px}
+.sensor .delta{position:absolute;top:12px;right:12px;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:7px}
+.delta.up{background:rgba(34,197,94,.14);color:var(--acc2)}
+.delta.down{background:rgba(239,68,68,.14);color:var(--danger)}
+.delta.flat{background:rgba(255,255,255,.08);color:var(--tx2)}
+html[data-theme="light"] .delta.flat{background:var(--card2)}
+.sensor canvas{width:100%;height:30px;margin-top:6px;display:block}
+
+/* Chart */
+.chart-legend{display:flex;gap:14px;font-size:11px;color:var(--tx2);margin-bottom:6px}
+.chart-legend i{width:14px;height:3px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:middle}
+#mainChart{width:100%;height:150px;display:block}
+.range-row{display:flex;gap:6px;margin-bottom:10px}
+.range-row button{font-size:11px;padding:5px 12px;border-radius:9px;background:var(--card2);color:var(--tx2);border:1px solid var(--line);font-weight:600}
+.range-row button.on{background:var(--accDark);color:var(--acc2);border-color:transparent}
+html[data-theme="light"] .range-row button.on{color:#fff;background:var(--acc)}
+
+/* Plots */
+.plot{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
+.plot .pic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:22px;flex:none;background:var(--card2);border:1px solid var(--line)}
+.plot .pinfo{flex:1;min-width:0}
+.plot .pinfo b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plot .pmeta{font-size:11px;color:var(--tx2);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.plot .hbar{height:5px;border-radius:3px;background:var(--card2);margin-top:7px;overflow:hidden}
+.plot .hbar i{display:block;height:100%;border-radius:3px}
+.plot .pct{font-size:13px;font-weight:800;width:44px;text-align:right;flex:none}
+.fab{position:fixed;right:16px;bottom:calc(78px + var(--safe-b));width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:24px;display:grid;place-items:center;box-shadow:0 10px 24px rgba(22,163,74,.4);z-index:40}
+.fab:active{transform:scale(.94)}
+
+/* Irrigation */
+.irr-picker{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.irr-picker::-webkit-scrollbar{display:none}
+.irr-chip{flex:none;padding:9px 14px;border-radius:13px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--tx2);display:flex;align-items:center;gap:6px}
+.irr-chip.on{background:var(--accDark);border-color:rgba(34,197,94,.5);color:var(--acc2)}
+.irr-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--tx3)}
+.irr-chip.on .dot{background:var(--acc)}
+.verdict{text-align:center;padding:6px 0 2px}
+.verdict .vic{font-size:44px}
+.verdict b{display:block;font-size:18px;margin-top:6px}
+.verdict p{font-size:12.5px;color:var(--tx2);margin-top:4px}
+.irr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+.irr-stat{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:10px 6px;text-align:center}
+.irr-stat b{font-size:16px;display:block}
+.irr-stat span{font-size:10px;color:var(--tx2)}
+.confidence{height:7px;border-radius:4px;background:var(--card2);overflow:hidden;margin:10px 0 4px}
+.confidence i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#22c55e);border-radius:4px}
+.conf-lbl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--tx2)}
+.reasons{margin-top:10px}
+.reasons li{list-style:none;font-size:12px;color:var(--tx2);padding:6px 0 6px 22px;position:relative;border-top:1px dashed var(--line)}
+.reasons li:first-child{border-top:none}
+.reasons li::before{content:"✓";position:absolute;left:2px;color:var(--acc2);font-weight:800}
+.reasons li.warn::before{content:"!";color:var(--warn)}
+.reasons li.bad::before{content:"×";color:var(--danger)}
+
+/* Diagnostic */
+.scan-zone{
+  border:2px dashed var(--line);border-radius:20px;padding:26px 16px;text-align:center;
+  background:var(--card);margin-bottom:12px;transition:border-color .2s;
+}
+.scan-zone.on{border-color:var(--acc)}
+.scan-zone .sic{font-size:40px}
+.scan-zone b{display:block;margin-top:8px;font-size:14px}
+.scan-zone p{font-size:11.5px;color:var(--tx2);margin-top:4px;line-height:1.5}
+.scan-btns{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.btn{padding:11px 18px;border-radius:13px;font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:7px}
+.btn.pri{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;box-shadow:0 8px 18px rgba(22,163,74,.35)}
+.btn.sec{background:var(--card2);border:1px solid var(--line);color:var(--tx)}
+.btn:active{transform:scale(.97)}
+.scan-preview{width:100%;max-height:210px;object-fit:cover;border-radius:14px;border:1px solid var(--line);display:none;margin-bottom:10px}
+.analyzing{display:none;text-align:center;padding:10px 0}
+.analyzing .spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;margin:0 auto 8px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.diag-result{display:none}
+.diag-result .dhead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.diag-result .dic{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:26px;flex:none}
+.diag-result b{font-size:16px;display:block}
+.diag-result .sev{font-size:11px;font-weight:700;padding:2px 8px;border-radius:7px;display:inline-block;margin-top:3px}
+.diag-note{font-size:12px;color:var(--tx2);line-height:1.6}
+.treat{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:11px;margin-top:10px}
+.treat b{font-size:12px;color:var(--acc2);display:block;margin-bottom:5px}
+.treat p{font-size:12px;line-height:1.6;color:var(--tx)}
+.disclaimer{font-size:10px;color:var(--tx3);margin-top:10px;line-height:1.5}
+.hist-item{display:flex;gap:10px;align-items:center;padding:9px 2px;border-top:1px dashed var(--line);font-size:12px}
+.hist-item:first-child{border-top:none}
+.hist-item .hic{font-size:17px}
+.hist-item .hi{flex:1;min-width:0}
+.hist-item .hi b{display:block;font-size:12.5px}
+.hist-item .hi span{color:var(--tx2);font-size:10.5px}
+
+/* Market */
+.mk{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.mk .mkc{width:42px;height:42px;border-radius:12px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-size:20px;flex:none}
+.mk .mki{flex:1;min-width:0}
+.mk .mki b{font-size:13.5px;display:block}
+.mk .mki span{font-size:10.5px;color:var(--tx2)}
+.mk .mkp{text-align:right;flex:none}
+.mk .mkp b{font-size:15px;display:block}
+.mk .mkp span{font-size:11px;font-weight:700}
+.mk canvas{width:74px;height:30px;flex:none}
+.up{color:var(--acc2)} .down{color:var(--danger)} .flat{color:var(--tx2)}
+.mk-advice{font-size:11px;color:var(--tx2);margin-top:2px;display:block}
+
+/* Alerts */
+.alert{display:flex;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:12px;margin-bottom:9px;align-items:flex-start}
+.alert .aic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:17px;flex:none}
+.alert.a-warn .aic{background:rgba(245,158,11,.14)}
+.alert.a-bad .aic{background:rgba(239,68,68,.14)}
+.alert.a-ok .aic{background:rgba(34,197,94,.14)}
+.alert.a-info .aic{background:rgba(56,189,248,.14)}
+.alert .ai{flex:1;min-width:0}
+.alert .ai b{font-size:13px;display:block}
+.alert .ai p{font-size:11.5px;color:var(--tx2);margin-top:3px;line-height:1.45}
+.alert .ai span{font-size:10px;color:var(--tx3);display:block;margin-top:4px}
+.alert .read{font-size:10.5px;color:var(--acc2);font-weight:700;padding:6px 0;flex:none}
+
+/* Profile */
+.pf-row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-top:1px solid var(--line)}
+.pf-row:first-child{border-top:none}
+.pf-row .pic2{width:34px;height:34px;border-radius:10px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-size:16px;flex:none}
+.pf-row .pi{flex:1}
+.pf-row .pi b{font-size:13px;display:block}
+.pf-row .pi span{font-size:11px;color:var(--tx2)}
+.switch{width:44px;height:26px;border-radius:13px;background:var(--card2);border:1px solid var(--line);position:relative;flex:none;transition:background .2s}
+.switch i{position:absolute;top:2.5px;left:3px;width:19px;height:19px;border-radius:50%;background:var(--tx3);transition:all .2s}
+.switch.on{background:var(--accDark);border-color:rgba(34,197,94,.4)}
+.switch.on i{left:21px;background:var(--acc)}
+.field{margin-bottom:12px}
+.field label{font-size:11px;color:var(--tx2);display:block;margin-bottom:5px;font-weight:600}
+.field input,.field select{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:13.5px;outline:none;appearance:none;-webkit-appearance:none}
+.field input:focus,.field select:focus{border-color:var(--acc)}
+.avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#16a34a,#166534);display:grid;place-items:center;font-size:28px;margin:4px auto 8px;box-shadow:0 8px 20px rgba(22,163,74,.35)}
+.pf-name{text-align:center}
+.pf-name b{font-size:16px}
+.pf-name span{display:block;font-size:11.5px;color:var(--tx2);margin-top:2px}
+
+/* Bottom nav */
+nav.bottom{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:60;
+  background:color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--line);
+  display:flex;padding:6px 6px calc(6px + var(--safe-b));
+}
+nav.bottom button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:12px;color:var(--tx3)}
+nav.bottom button .nic{font-size:19px;transition:transform .15s}
+nav.bottom button span{font-size:9.5px;font-weight:600}
+nav.bottom button.on{color:var(--acc2)}
+nav.bottom button.on .nic{transform:translateY(-1px) scale(1.08)}
+nav.bottom button.on span{text-shadow:0 0 12px rgba(34,197,94,.5)}
+
+/* Modal & toast */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;display:none;align-items:flex-end;justify-content:center}
+.modal-bg.show{display:flex}
+.modal{width:100%;max-width:480px;background:var(--bg2);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + var(--safe-b));max-height:86vh;overflow-y:auto;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.modal h3{font-size:16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.modal h3 .x{font-size:16px;color:var(--tx2);width:32px;height:32px;border-radius:10px;background:var(--card);display:grid;place-items:center}
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translateX(-50%) translateY(16px);background:#1e293b;color:#f1f5f9;font-size:12.5px;padding:10px 16px;border-radius:12px;z-index:100;opacity:0;pointer-events:none;transition:all .25s;box-shadow:0 10px 26px rgba(0,0,0,.4);max-width:86%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Misc */
+.empty{text-align:center;padding:30px 10px;color:var(--tx3)}
+.empty .eic{font-size:36px;margin-bottom:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:9px;background:var(--card2);border:1px solid var(--line);color:var(--tx2)}
+.footer-note{text-align:center;font-size:10px;color:var(--tx3);padding:14px 0 4px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<!-- ======================= HEADER ======================= -->
+<header>
+  <div class="logo">🌱</div>
+  <div class="hd-title">
+    <b>AgriSmart</b>
+    <span id="hdFarm">Ferme Kajarnak — Borgou</span>
+  </div>
+  <button class="hd-btn" onclick="openScreen('alerts')" id="bellBtn">🔔<i class="badge" id="bellBadge" style="display:none">0</i></button>
+  <button class="hd-btn" onclick="openScreen('profile')">👤</button>
+</header>
+
+<main>
+
+<!-- ======================= ACCUEIL ======================= -->
+<section class="screen active" id="screen-home">
+  <div class="hero" id="heroWeather">
+    <div class="wrow">
+      <div class="wic" id="wIcon">⛅</div>
+      <div>
+        <div class="wt"><span id="wTemp">--</span><small>°C</small></div>
+        <div class="wdesc" id="wDesc">Chargement météo…</div>
+      </div>
+    </div>
+    <div class="wmeta">
+      <span>💧 <b id="wHum">--%</b> humidité</span>
+      <span>🍃 <b id="wWind">--</b> km/h</span>
+      <span>📍 <span id="wRegion">Borgou</span></span>
+    </div>
+    <div class="rainrow" id="rainRow">
+      <div class="rainchip"><b>Auj.</b><em id="rain0">--</em><span id="rainP0">--%</span></div>
+      <div class="rainchip"><b>Demain</b><em id="rain1">--</em><span id="rainP1">--%</span></div>
+      <div class="rainchip"><b>J+2</b><em id="rain2">--</em><span id="rainP2">--%</span></div>
+    </div>
+    <div class="src" id="wSource">données simulées — mode hors-ligne</div>
+  </div>
+
+  <div class="sec-head">
+    <h2>Capteurs en direct</h2>
+    <span class="chip" id="liveChip">● LIVE</span>
+  </div>
+  <div class="sensor-grid" id="sensorGrid"></div>
+
+  <div class="card" style="margin-top:12px">
+    <h3>📊 Historique 24 h <span class="tag ok" id="chartTag">Sol + Air</span></h3>
+    <div class="range-row">
+      <button class="on" onclick="setRange(24,this)">24 h</button>
+    </div>
+    <div class="chart-legend">
+      <span><i style="background:#38bdf8"></i>Humidité du sol (%)</span>
+      <span><i style="background:#f59e0b"></i>Température (°C)</span>
+    </div>
+    <canvas id="mainChart"></canvas>
+  </div>
+
+  <div class="sec-head">
+    <h2>État des parcelles</h2>
+    <button class="link" onclick="openScreen('plots')">Tout voir →</button>
+  </div>
+  <div id="homePlots"></div>
+
+  <div class="sec-head">
+    <h2>Alertes récentes</h2>
+    <button class="link" onclick="openScreen('alerts')">Tout voir →</button>
+  </div>
+  <div id="homeAlerts"></div>
+
+  <div class="footer-note">AgriSmart v1.0 — Prototype hackathon<br>Capteurs IoT · IA d'irrigation · Diagnostic photo</div>
+</section>
+
+<!-- ======================= PARCELLES ======================= -->
+<section class="screen" id="screen-plots">
+  <div class="sec-head">
+    <h2>🌾 Mes parcelles</h2>
+    <span class="chip" id="plotsCount">4 parcelles</span>
+  </div>
+  <div id="plotsList"></div>
+  <button class="fab" onclick="openPlotModal()">＋</button>
+</section>
+
+<!-- ======================= IRRIGATION IA ======================= -->
+<section class="screen" id="screen-irrigation">
+  <div class="sec-head">
+    <h2>💧 Irrigation intelligente</h2>
+    <span class="tag info" style="font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(56,189,248,.14);color:var(--info)">MOTEUR IA</span>
+  </div>
+
+  <div class="irr-picker" id="irrPicker"></div>
+
+  <div class="card">
+    <div class="verdict" id="irrVerdict">
+      <div class="vic">🤖</div>
+      <b>Analyse en cours…</b>
+      <p>Sélectionnez une parcelle ci-dessus</p>
+    </div>
+    <div class="irr-stats" id="irrStats"></div>
+    <div id="irrConf" style="display:none">
+      <div class="confidence"><i id="confBar" style="width:0%"></i></div>
+      <div class="conf-lbl"><span>Confiance du modèle</span><b id="confVal">--%</b></div>
+    </div>
+    <ul class="reasons" id="irrReasons"></ul>
+    <button class="btn pri" id="irrBtn" style="width:100%;justify-content:center;margin-top:12px;display:none" onclick="applyIrrigation()">💧 Planifier l'irrigation</button>
+  </div>
+
+  <div class="card">
+    <h3>🕘 Recommandations récentes</h3>
+    <div id="irrHistory"><div class="empty"><div class="eic">🤖</div>Lancez une analyse pour voir l'historique</div></div>
+  </div>
+</section>
+
+<!-- ======================= DIAGNOSTIC ======================= -->
+<section class="screen" id="screen-diagnostic">
+  <div class="sec-head">
+    <h2>🔬 Diagnostic des plantes</h2>
+    <span class="tag info" style="font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(56,189,248,.14);color:var(--info)">IA EMBARQUÉE</span>
+  </div>
+
+  <div class="scan-zone" id="scanZone">
+    <div class="sic">📷</div>
+    <b>Photographier la feuille malade</b>
+    <p>Cadrez une feuille au soleil, bien nette.<br>L'IA analyse les couleurs et les taches sur l'appareil — aucune donnée n'est envoyée.</p>
+    <div class="scan-btns">
+      <button class="btn pri" onclick="document.getElementById('fileInput').click()">📷 Prendre une photo</button>
+      <button class="btn sec" onclick="runDemoScan()">🧪 Test démo</button>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" capture="environment" style="display:none">
+  </div>
+  <img class="scan-preview" id="scanPreview" alt="aperçu">
+  <div class="analyzing" id="analyzing">
+    <div class="spin"></div>
+    <p style="font-size:12px;color:var(--tx2)">Analyse des pixels — extraction des symptômes…</p>
+  </div>
+
+  <div class="card diag-result" id="diagResult">
+    <div class="dhead">
+      <div class="dic" id="dic">🌿</div>
+      <div>
+        <b id="dTitle">--</b>
+        <span class="sev" id="dSev">--</span>
+      </div>
+      <div style="margin-left:auto;text-align:right">
+        <b id="dConf" style="font-size:17px">--%</b>
+        <span style="font-size:9.5px;color:var(--tx2);display:block">confiance</span>
+      </div>
+    </div>
+    <p class="diag-note" id="dDesc">--</p>
+    <div class="treat"><b>💊 Traitement recommandé</b><p id="dTreat">--</p></div>
+    <p class="disclaimer">⚠️ Analyse indicative par vision embarquée (prototypage). Confirmez toujours avec un technicien agronome avant tout traitement.</p>
+  </div>
+
+  <div class="card">
+    <h3>🗂️ Historique des diagnostics</h3>
+    <div id="diagHistory"><div class="empty"><div class="eic">🔬</div>Aucun diagnostic pour le moment</div></div>
+  </div>
+</section>
+
+<!-- ======================= MARCHÉ ======================= -->
+<section class="screen" id="screen-market">
+  <div class="sec-head">
+    <h2>📈 Prix du marché</h2>
+    <span class="chip">FCFA / kg</span>
+  </div>
+  <div id="marketList"></div>
+  <p class="footer-note">Prix simulés d'après les tendances régionales (Bénin).<br>Version finale : synchronisation AGRISSTAT / marchés locaux.</p>
+</section>
+
+<!-- ======================= ALERTES ======================= -->
+<section class="screen" id="screen-alerts">
+  <div class="sec-head">
+    <h2>🔔 Alertes</h2>
+    <button class="link" onclick="markAllRead()">Tout marquer lu</button>
+  </div>
+  <div id="alertsList"></div>
+</section>
+
+<!-- ======================= PROFIL ======================= -->
+<section class="screen" id="screen-profile">
+  <div class="card" style="text-align:center">
+    <div class="avatar">👨🏾‍🌾</div>
+    <div class="pf-name">
+      <b id="pfName">Agronome Kajarnak</b>
+      <span id="pfRegion">Borgou, Bénin · 4 parcelles · 4,5 ha</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>⚙️ Ma ferme</h3>
+    <div class="field">
+      <label>Nom de la ferme / agriculteur</label>
+      <input id="inFarm" placeholder="Ex : Ferme Kajarnak">
+    </div>
+    <div class="field">
+      <label>Département (météo & marché)</label>
+      <select id="inRegion"></select>
+    </div>
+    <button class="btn pri" style="width:100%;justify-content:center" onclick="saveProfile()">💾 Enregistrer</button>
+  </div>
+
+  <div class="card">
+    <h3>🔧 Préférences</h3>
+    <div class="pf-row">
+      <div class="pic2">🌙</div>
+      <div class="pi"><b>Mode sombre</b><span>Confort visuel le soir</span></div>
+      <button class="switch on" id="swDark" onclick="toggleTheme()"><i></i></button>
+    </div>
+    <div class="pf-row">
+      <div class="pic2">📡</div>
+      <div class="pi"><b>Capteurs temps réel</b><span>Rafraîchissement toutes les 5 s</span></div>
+      <button class="switch on" id="swLive" onclick="toggleLive()"><i></i></button>
+    </div>
+    <div class="pf-row">
+      <div class="pic2">🔔</div>
+      <div class="pi"><b>Alertes & vibration</b><span>Notification locale des alertes</span></div>
+      <button class="switch on" id="swAlerts" onclick="toggleAlertsSetting()"><i></i></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🧪 Démo hackathon</h3>
+    <p style="font-size:12px;color:var(--tx2);line-height:1.6">Réinitialise l'application avec un jeu de données complet : 4 parcelles, alertes actives, capteurs vivants — prêt à présenter.</p>
+    <button class="btn sec" style="width:100%;justify-content:center;margin-top:10px" onclick="resetDemo()">♻️ Réinitialiser les données démo</button>
+  </div>
+
+  <div class="card">
+    <h3>ℹ️ À propos</h3>
+    <p style="font-size:12px;color:var(--tx2);line-height:1.7">
+      <b style="color:var(--tx)">AgriSmart</b> — agriculture intelligente pour les exploitants du Bénin : monitoring IoT, recommandations d'irrigation par IA, diagnostic photo des maladies, prix du marché.<br><br>
+      Prototype hors-ligne : les capteurs et prix sont simulés, la météo provient d'Open-Meteo quand Internet est disponible. Le diagnostic s'exécute entièrement sur l'appareil.
+    </p>
+    <p class="disclaimer" style="margin-top:8px">Projet de hackathon · GitHub : KajarnakLOKOSSOU2008/AGRI_SMART</p>
+  </div>
+</section>
+
+</main>
+
+<!-- ======================= NAV BASSE ======================= -->
+<nav class="bottom" id="tabbar">
+  <button class="on" data-tab="home" onclick="go('home')"><span class="nic">🏠</span><span>Accueil</span></button>
+  <button data-tab="plots" onclick="go('plots')"><span class="nic">🌾</span><span>Parcelles</span></button>
+  <button data-tab="irrigation" onclick="go('irrigation')"><span class="nic">💧</span><span>Irrigation</span></button>
+  <button data-tab="diagnostic" onclick="go('diagnostic')"><span class="nic">🔬</span><span>Diagnostic</span></button>
+  <button data-tab="market" onclick="go('market')"><span class="nic">📈</span><span>Marché</span></button>
+</nav>
+
+<!-- ======================= MODAL PARCELLE ======================= -->
+<div class="modal-bg" id="plotModal">
+  <div class="modal">
+    <h3><span id="pmTitle">Nouvelle parcelle</span><button class="x" onclick="closeModal()">✕</button></h3>
+    <div class="field">
+      <label>Nom de la parcelle</label>
+      <input id="pmName" placeholder="Ex : Champ Nord">
+    </div>
+    <div class="field">
+      <label>Culture</label>
+      <select id="pmCrop">
+        <option value="maïs">🌽 Maïs</option>
+        <option value="riz">🌾 Riz</option>
+        <option value="tomate">🍅 Tomate</option>
+        <option value="coton">🧵 Coton</option>
+        <option value="arachide">🥜 Arachide</option>
+        <option value="igname">🍠 Igname</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Superficie (hectares)</label>
+      <input id="pmArea" type="number" step="0.1" min="0.1" placeholder="1.0">
+    </div>
+    <button class="btn pri" style="width:100%;justify-content:center" onclick="savePlot()">💾 Enregistrer la parcelle</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   AgriSmart — prototype hackathon (offline-first)
+   État persistant (localStorage) + capteurs IoT simulés + météo Open-Meteo
+   ===================================================================== */
+
+var REGIONS = {
+  "Alibori":    {lat:11.87, lon:3.38, city:"Malanville"},
+  "Atacora":    {lat:10.30, lon:1.38, city:"Natitingou"},
+  "Atlantique": {lat:6.45,  lon:2.36, city:"Abomey-Calavi"},
+  "Borgou":     {lat:9.34,  lon:2.62, city:"Parakou"},
+  "Collines":   {lat:7.94,  lon:2.17, city:"Dassa-Zoumè"},
+  "Couffo":     {lat:6.92,  lon:1.68, city:"Aplahoué"},
+  "Donga":      {lat:9.70,  lon:1.67, city:"Djougou"},
+  "Littoral":   {lat:6.37,  lon:2.40, city:"Cotonou"},
+  "Mono":       {lat:6.40,  lon:1.87, city:"Comè"},
+  "Ouémé":      {lat:6.50,  lon:2.60, city:"Porto-Novo"},
+  "Plateau":    {lat:6.98,  lon:2.66, city:"Pobè"},
+  "Zou":        {lat:7.18,  lon:2.07, city:"Bohicon"}
+};
+
+var CROPS = {
+  "maïs":     {emoji:"🌽", soil:[55,72], label:"Maïs",   k:34},
+  "riz":      {emoji:"🌾", soil:[78,95], label:"Riz",    k:40},
+  "tomate":   {emoji:"🍅", soil:[62,78], label:"Tomate", k:28},
+  "coton":    {emoji:"🧵", soil:[50,66], label:"Coton",  k:30},
+  "arachide": {emoji:"🥜", soil:[45,62], label:"Arachide",k:22},
+  "igname":   {emoji:"🍠", soil:[55,70], label:"Igname", k:32}
+};
+
+var DISEASES = {
+  sain:        {emoji:"🌿", name:"Plante saine", sev:"Aucun risque", sevCls:"ok",
+                desc:"La répartition des couleurs indique un feuillage vert homogène, sans zone anormale détectée.",
+                treat:"Continuer le suivi habituel : observation hebdomadaire, irrigation adaptée, fertilisation équilibrée."},
+  chlorose:    {emoji:"🍂", name:"Chlorose (carence)", sev:"Modéré", sevCls:"warn",
+                desc:"Jaunissement étendu du feuillage détecté. Cela évoque une carence en azote, fer ou magnésium, ou un pH inadapté qui bloque l'absorption.",
+                treat:"Apport foliaire d'engrais riche en oligo-éléments (fer chélaté 2 g/L). Corriger le pH du sol si < 5,5 (chaulage léger)."},
+  mildiou:     {emoji:"🟤", name:"Mildiou probable", sev:"Élevé", sevCls:"bad",
+                desc:"Taches sombres et huileuses repérées — symptôme caractéristique du mildiou, favorisé par l'humidité et les arrosages au feuillage.",
+                treat:"Traitement préventif à la bouillie bordelaise ou mancozèbe (3 g/L, 1×/semaine). Éviter d'arroser les feuilles ; espacer les plants pour aérer."},
+  rouille:     {emoji:"🟠", name:"Rouille probable", sev:"Modéré", sevCls:"warn",
+                desc:"Pustules orangées/brunes détectées sur le feuillage — typique de la rouille qui réduit la photosynthèse.",
+                treat:"Fongicide à base de triazole selon homologation. Retirer et brûler les feuilles atteintes ; favoriser la rotation des cultures."},
+  anthracnose: {emoji:"🕳️", name:"Anthracnose possible", sev:"Élevé", sevCls:"bad",
+                desc:"Taches brun foncé en creux détectées — possible anthracnose, qui s'aggrave par temps chaud et humide.",
+                treat:"Mancozèbe (3 g/L) tous les 10 jours. Supprimer les organes atteints. Ne pas irriguer en pleine lumière sur feuillage mouillé."},
+  oidium:      {emoji:"⚪", name:"Oïdium possible", sev:"Modéré", sevCls:"warn",
+                desc:"Poudre blanchâtre détectée — symptôme d'oïdium, courant en saison sèche avec nuits fraîches.",
+                treat:"Soufre mouillable (2 à 3 g/L) en fin de journée. Aérer le feuillage, éviter les excès d'azote."},
+  brulure:     {emoji:"🔥", name:"Brûlure bactérienne possible", sev:"Élevé", sevCls:"bad",
+                desc:"Bords de feuilles nécrosés détectés — possible brûlure bactérienne, très contagieuse par l'eau.",
+                treat:"Traitement cuprique (cuivre) sur zones atteintes. Désinfecter les outils. Couper l'irrigation par aspersion."},
+  stress:      {emoji:"🏜️", name:"Stress hydrique", sev:"Urgent", sevCls:"bad",
+                desc:"Feuillage sec et brun dominant — la plante manque d'eau depuis plusieurs jours.",
+                treat:"Irrigation immédiate recommandée (voir l'onglet Irrigation). Pailler le sol pour limiter l'évaporation."}
+};
+
+var MARKET_ITEMS = [
+  {id:"mais",     n:"Maïs blanc",  e:"🌽", p:275},
+  {id:"riz",      n:"Riz local",   e:"🌾", p:425},
+  {id:"coton",    n:"Coton fibre", e:"🧵", p:320},
+  {id:"arachide", n:"Arachide",    e:"🥜", p:350},
+  {id:"tomate",   n:"Tomate",      e:"🍅", p:590},
+  {id:"igname",   n:"Igname",      e:"🍠", p:480}
+];
+
+/* ---------------- État ---------------- */
+function seedState(){
+  var now = Date.now(), pts = 48;
+  function hist(base, amp, noise){
+    var arr = [];
+    for(var i=0;i<pts;i++){
+      var t = i/pts*6.283;
+      arr.push(+(base + amp*Math.sin(t - 1.2) + (Math.random()-0.5)*noise).toFixed(1));
+    }
+    return arr;
+  }
+  var st = {
+    farm:{name:"Agronome Kajarnak", farmName:"Ferme Kajarnak", region:"Borgou"},
+    settings:{dark:true, live:true, alerts:true},
+    sensors:{
+      temp:   {v:29.4, hist:hist(29,4,2.4)},
+      hum:    {v:63,   hist:hist(63,10,4)},
+      soil:   {v:48,   hist:hist(48,9,3)},
+      ph:     {v:6.4,  hist:hist(6.4,0.4,0.15)},
+      light:  {v:42,   hist:hist(42,15,3)}
+    },
+    plots:[
+      {id:"p1", name:"Parcelle Nord",  crop:"maïs",   area:1.2, soil:34, ph:6.2, health:87, planted:"juin"},
+      {id:"p2", name:"Bas-fond",       crop:"riz",    area:0.8, soil:82, ph:5.9, health:93, planted:"juillet"},
+      {id:"p3", name:"Champ Sud",      crop:"tomate", area:0.5, soil:41, ph:6.6, health:74, planted:"septembre"},
+      {id:"p4", name:"Plateau Est",    crop:"coton",  area:2.0, soil:27, ph:7.0, health:81, planted:"juin"}
+    ],
+    alerts:[
+      {id:"a1", sev:"bad",  icon:"💧", t:"Irrigation urgente — Plateau Est", d:"Humidité du sol à 27 % (minimum coton : 50 %). Irriguer sans attendre.", time:now-3600e3, read:false},
+      {id:"a2", sev:"warn", icon:"🌡️", t:"Pic de chaleur en cours", d:"Température relevée à 36 °C : risque de stress thermique sur tomate.", time:now-7200e3, read:false},
+      {id:"a3", sev:"info", icon:"📈", t:"Bon prix sur le maïs", d:"Prix en hausse de 4,2 % cette semaine — bon moment pour vendre.", time:now-86400e3, read:true},
+      {id:"a4", sev:"warn", icon:"🌾", t:"Parcelle Nord — sol qui s'assèche", d:"Humidité passée sous 38 %. Prévoir une irrigation sous 48 h.", time:now-172800e3, read:true}
+    ],
+    market: MARKET_ITEMS.map(function(m){
+      var h=[]; var p=m.p;
+      for(var i=0;i<12;i++){ p += (Math.random()-0.5)*m.p*0.03; h.push(+p.toFixed(0)); }
+      return {id:m.id, hist:h};
+    }),
+    irrHistory:[],
+    diagHistory:[],
+    lastWx:null
+  };
+  return st;
+}
+
+var S = null;
+var LSKEY = "agrismart_v1";
+function loadState(){
+  try{ S = JSON.parse(localStorage.getItem(LSKEY)); }catch(e){ S = null; }
+  if(!S || !S.plots){ S = seedState(); persist(); }
+}
+function persist(){ try{ localStorage.setItem(LSKEY, JSON.stringify(S)); }catch(e){} }
+function resetDemo(){
+  S = seedState(); persist();
+  refreshAll(); toast("Données démo réinitialisées ✓"); vibrate(30);
+}
+
+/* ---------------- Utils ---------------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+function vibrate(ms){ try{ if(window.Android && Android.vibrate) Android.vibrate(ms); else if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+}
+function fmtDur(ms){
+  var m = Math.round(ms/60000);
+  if(m < 1) return "à l'instant";
+  if(m < 60) return "il y a " + m + " min";
+  var h = Math.round(m/60);
+  if(h < 24) return "il y a " + h + " h";
+  return "il y a " + Math.round(h/24) + " j";
+}
+function dprCanvas(cv, w, h){
+  var d = window.devicePixelRatio || 1;
+  cv.width = w*d; cv.height = h*d;
+  cv.style.width = w+"px"; cv.style.height = h+"px";
+  var ctx = cv.getContext("2d"); ctx.scale(d,d);
+  return ctx;
+}
+
+/* ---------------- Navigation ---------------- */
+var SCREENS = ["home","plots","irrigation","diagnostic","market","alerts","profile"];
+function go(tab){
+  SCREENS.forEach(function(s){ $("screen-"+s).classList.toggle("active", s===tab); });
+  var tabs = document.querySelectorAll("#tabbar button");
+  tabs.forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-tab")===tab); });
+  window.scrollTo(0,0);
+  if(tab==="market") renderMarket();
+  if(tab==="alerts") renderAlerts();
+  if(tab==="irrigation") renderIrrigation();
+  if(tab==="profile") fillProfileForm();
+}
+function openScreen(name){ go(name); }
+function openPlotModal(){
+  $("pmTitle").textContent = "Nouvelle parcelle";
+  $("pmName").value=""; $("pmArea").value="";
+  $("plotModal").classList.add("show");
+}
+function closeModal(){ $("plotModal").classList.remove("show"); }
+
+/* ---------------- Rendu : capteurs ---------------- */
+var SENSOR_DEFS = [
+  {k:"temp",  ic:"🌡️", bg:"rgba(245,158,11,.13)", lbl:"Température", u:"°C"},
+  {k:"hum",   ic:"💧", bg:"rgba(56,189,248,.13)", lbl:"Humidité air", u:"%"},
+  {k:"soil",  ic:"🪴", bg:"rgba(34,197,94,.13)",  lbl:"Humidité sol", u:"%"},
+  {k:"ph",    ic:"⚗️", bg:"rgba(167,139,250,.13)",lbl:"pH du sol",   u:""},
+  {k:"light", ic:"☀️", bg:"rgba(250,204,21,.13)", lbl:"Luminosité",  u:"klx"}
+];
+function renderSensors(){
+  var html = SENSOR_DEFS.map(function(d){
+    var s = S.sensors[d.k];
+    var h = s.hist, delta = h[h.length-1] - h[h.length-2];
+    var cls = Math.abs(delta) < 0.05 ? "flat" : (delta > 0 ? "up" : "down");
+    var arrow = cls==="flat" ? "→" : (delta>0 ? "↑" : "↓");
+    return '<div class="sensor">' +
+      '<div class="ic" style="background:'+d.bg+'">'+d.ic+'</div>' +
+      '<div class="delta '+cls+'">'+arrow+' '+Math.abs(delta).toFixed(1)+'</div>' +
+      '<div class="val">'+s.v.toFixed(1)+'<small>'+d.u+'</small></div>' +
+      '<div class="lbl">'+d.lbl+'</div>' +
+      '<canvas id="sp-'+d.k+'"></canvas>' +
+    '</div>';
+  }).join("");
+  $("sensorGrid").innerHTML = html;
+  SENSOR_DEFS.forEach(function(d){
+    var cv = $("sp-"+d.k);
+    if(!cv) return;
+    var ctx = dprCanvas(cv, cv.parentElement.clientWidth-24, 30);
+    sparkline(ctx, S.sensors[d.k].hist, cv.width/(window.devicePixelRatio||1), 30, d.k);
+  });
+}
+var SPARK_COLORS = {temp:"#f59e0b", hum:"#38bdf8", soil:"#22c55e", ph:"#a78bfa", light:"#facc15"};
+function sparkline(ctx, data, w, h, kind){
+  ctx.clearRect(0,0,w,h);
+  var mn = Math.min.apply(null,data), mx = Math.max.apply(null,data);
+  if(mx-mn < 0.01){ mx = mn + 1; }
+  ctx.beginPath();
+  data.forEach(function(v,i){
+    var x = i/(data.length-1)*w, y = h-3 - (v-mn)/(mx-mn)*(h-7);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle = SPARK_COLORS[kind] || "#22c55e";
+  ctx.lineWidth = 1.6; ctx.lineJoin="round"; ctx.stroke();
+  ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath();
+  ctx.fillStyle = (SPARK_COLORS[kind]||"#22c55e")+"22";
+  ctx.fill();
+}
+
+/* ---------------- Chart principal ---------------- */
+function drawMainChart(){
+  var cv = $("mainChart");
+  var w = cv.parentElement.clientWidth - 28, h = 150;
+  var ctx = dprCanvas(cv, w, h);
+  ctx.clearRect(0,0,w,h);
+  var temp = S.sensors.temp.hist.slice(-24), soil = S.sensors.soil.hist.slice(-24);
+  function line(data, mn, mx, color, fill){
+    ctx.beginPath();
+    data.forEach(function(v,i){
+      var x = i/(data.length-1)*w, y = h-8 - (v-mn)/(mx-mn)*(h-20);
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineJoin = "round"; ctx.stroke();
+    ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath();
+    var g = ctx.createLinearGradient(0,0,0,h);
+    g.addColorStop(0, color+"44"); g.addColorStop(1, color+"05");
+    ctx.fillStyle = g; ctx.fill();
+  }
+  line(temp, 18, 40, "#f59e0b", true);
+  line(soil, 20, 80, "#38bdf8", true);
+  ctx.fillStyle = "rgba(255,255,255,.35)";
+  ctx.font = "10px sans-serif";
+  ctx.fillText("-24 h", 4, h-1);
+  ctx.fillText("maintenant", w-58, h-1);
+  ctx.strokeStyle = "rgba(128,128,128,.2)";
+  for(var gy=0; gy<3; gy++){
+    var yy = 8 + gy*(h-16)/2;
+    ctx.beginPath(); ctx.moveTo(0,yy); ctx.lineTo(w,yy); ctx.stroke();
+  }
+}
+
+/* ---------------- Capteurs : simulation live ---------------- */
+function stepSensors(){
+  ["temp","hum","soil","ph","light"].forEach(function(k){
+    var s = S.sensors[k];
+    var amp = {temp:0.6, hum:1.6, soil:0.9, ph:0.04, light:2.4}[k];
+    s.v = +(s.v + (Math.random()-0.5)*2*amp).toFixed(2);
+    s.hist.push(s.v);
+    if(s.hist.length > 48) s.hist.shift();
+  });
+  // couplage parcelles ↔ capteur sol
+  S.plots.forEach(function(p){
+    p.soil = +(p.soil + (Math.random()-0.5)*1.6).toFixed(1);
+    p.soil = Math.max(12, Math.min(97, p.soil));
+  });
+  persist();
+}
+
+/* ---------------- Météo ---------------- */
+var WX_CODES = {0:["☀️","Ciel dégagé"],1:["🌤️","Peu nuageux"],2:["⛅","Partiellement nuageux"],3:["☁️","Couvert"],45:["🌫️","Brouillard"],51:["🌦️","Bruine"],61:["🌦️","Pluie faible"],63:["🌧️","Pluie modérée"],65:["🌧️","Pluie forte"],80:["🌦️","Averses"],81:["🌧️","Averses"],95:["⛈️","Orages"]};
+function wxIcon(code){ return (WX_CODES[code]||["⛅","Variable"])[0]; }
+
+function fetchWeather(){
+  var r = REGIONS[S.farm.region]; if(!r) return;
+  var url = "https://api.open-meteo.com/v1/forecast?latitude="+r.lat+"&longitude="+r.lon +
+    "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=precipitation_sum,precipitation_probability_max&forecast_days=3&timezone=auto";
+  fetch(url).then(function(res){ return res.json(); }).then(function(j){
+    var c = j.current;
+    S.lastWx = {
+      src:"Open-Meteo · "+r.city,
+      temp:+c.temperature_2m.toFixed(1), hum:c.relative_humidity_2m,
+      wind:+c.wind_speed_10m.toFixed(0), code:c.weather_code,
+      rain:[j.daily.precipitation_sum[0], j.daily.precipitation_sum[1], j.daily.precipitation_sum[2]].map(function(v){return +(+v).toFixed(1);}),
+      prob:[j.daily.precipitation_probability_max[0], j.daily.precipitation_probability_max[1], j.daily.precipitation_probability_max[2]],
+      time:Date.now()
+    };
+    persist(); renderWeather();
+  }).catch(function(){ renderWeather(); });
+}
+function renderWeather(){
+  var wx = S.lastWx;
+  if(wx){
+    $("wIcon").textContent = wxIcon(wx.code);
+    $("wTemp").textContent = wx.temp.toFixed(1);
+    $("wDesc").textContent = (WX_CODES[wx.code]||["","Conditions variables"])[1];
+    $("wHum").textContent = wx.hum + "%";
+    $("wWind").textContent = wx.wind;
+    $("wSource").textContent = "données réelles · " + wx.src;
+    wx.rain.forEach(function(v,i){
+      $("rain"+i).textContent = v.toFixed(1) + " mm";
+      $("rainP"+i).textContent = wx.prob[i] + "%";
+    });
+  } else {
+    // Simulé
+    var base = 28 + Math.random()*6;
+    $("wIcon").textContent = "⛅";
+    $("wTemp").textContent = base.toFixed(1);
+    $("wDesc").textContent = "Partiellement nuageux (simulé)";
+    $("wHum").textContent = Math.round(55+Math.random()*20) + "%";
+    $("wWind").textContent = Math.round(8+Math.random()*10);
+    for(var i=0;i<3;i++){
+      var mm = Math.random()<0.35 ? +(Math.random()*9).toFixed(1) : 0;
+      $("rain"+i).textContent = mm.toFixed(1)+" mm";
+      $("rainP"+i).textContent = Math.round(mm*8+Math.random()*15)+"%";
+    }
+  }
+  $("wRegion").textContent = S.farm.region;
+  $("hdFarm").textContent = (S.farm.farmName||"Ma ferme") + " — " + S.farm.region;
+}
+</script>
+<script>
+"use strict";
+/* ===================== Parcelles ===================== */
+function healthColor(h){ return h>=85 ? "#22c55e" : (h>=70 ? "#f59e0b" : "#ef4444"); }
+function healthLabel(h){ return h>=85 ? "Bonne santé" : (h>=70 ? "À surveiller" : "En danger"); }
+
+function renderPlots(){
+  var html = S.plots.map(function(p){
+    var c = CROPS[p.crop] || {emoji:"🌱"};
+    return '<div class="plot" onclick="openPlotFor(\''+p.id+'\')">' +
+      '<div class="pic">'+c.emoji+'</div>' +
+      '<div class="pinfo"><b>'+esc(p.name)+'</b>' +
+      '<div class="pmeta"><span>'+c.label+' · '+p.area.toFixed(1)+' ha</span><span>💧 sol '+p.soil.toFixed(0)+'%</span><span>⚗️ pH '+p.ph.toFixed(1)+'</span></div>' +
+      '<div class="hbar"><i style="width:'+p.health+'%;background:'+healthColor(p.health)+'"></i></div></div>' +
+      '<div class="pct" style="color:'+healthColor(p.health)+'">'+p.health+'%</div>' +
+    '</div>';
+  }).join("");
+  $("plotsList").innerHTML = html || '<div class="empty"><div class="eic">🌾</div>Aucune parcelle</div>';
+  $("plotsCount").textContent = S.plots.length + " parcelle" + (S.plots.length>1?"s":"");
+
+  // version accueil (compacte)
+  var hp = S.plots.slice(0,3).map(function(p){
+    var c = CROPS[p.crop] || {emoji:"🌱"};
+    return '<div class="plot"><div class="pic">'+c.emoji+'</div>' +
+      '<div class="pinfo"><b>'+esc(p.name)+'</b>' +
+      '<div class="pmeta"><span>'+c.label+'</span><span>💧 '+p.soil.toFixed(0)+'%</span></div>' +
+      '<div class="hbar"><i style="width:'+p.health+'%;background:'+healthColor(p.health)+'"></i></div></div>' +
+      '<div class="pct" style="color:'+healthColor(p.health)+'">'+p.health+'%</div></div>';
+  }).join("");
+  $("homePlots").innerHTML = hp;
+}
+
+var editPlotId = null;
+function openPlotFor(id){
+  var p = S.plots.find(function(x){ return x.id===id; });
+  if(!p) return;
+  editPlotId = id;
+  $("pmTitle").textContent = "Modifier la parcelle";
+  $("pmName").value = p.name;
+  $("pmCrop").value = p.crop;
+  $("pmArea").value = p.area;
+  $("plotModal").classList.add("show");
+}
+function savePlot(){
+  var name = $("pmName").value.trim();
+  var crop = $("pmCrop").value;
+  var area = parseFloat($("pmArea").value) || 1;
+  if(!name){ toast("Donne un nom à la parcelle"); return; }
+  if(editPlotId){
+    var p = S.plots.find(function(x){ return x.id===editPlotId; });
+    p.name = name; p.crop = crop; p.area = area;
+    toast("Parcelle mise à jour ✓");
+  } else {
+    var c = CROPS[crop];
+    S.plots.push({
+      id:"p"+Date.now(), name:name, crop:crop, area:area,
+      soil:c.soil[0]-3, ph:6.3, health:80, planted:"récent"
+    });
+    toast("Parcelle ajoutée ✓"); vibrate(25);
+  }
+  editPlotId = null;
+  closeModal(); persist();
+  refreshAll();
+}
+
+/* ===================== Irrigation IA ===================== */
+var irrSelected = null;
+function pickIrr(id){
+  irrSelected = id;
+  renderIrrPicker();
+  runIrrigationAnalysis(id, false);
+}
+function renderIrrPicker(){
+  var html = S.plots.map(function(p){
+    var c = CROPS[p.crop] || {emoji:"🌱"};
+    return '<button class="irr-chip'+(irrSelected===p.id?' on':'')+'" onclick="pickIrr(\''+p.id+'\')">' +
+      '<span class="dot"></span>'+c.emoji+' '+esc(p.name)+'</button>';
+  }).join("");
+  $("irrPicker").innerHTML = html;
+}
+function rainNext3(){
+  if(S.lastWx && S.lastWx.rain) return S.lastWx.rain.reduce(function(a,b){ return a+b; },0);
+  return Math.random()<0.4 ? +(Math.random()*14).toFixed(0) : 0;
+}
+function runIrrigationAnalysis(id, silent){
+  var p = S.plots.find(function(x){ return x.id===id; });
+  if(!p) return;
+  var c = CROPS[p.crop];
+  var minSoil = c.soil[0], maxSoil = c.soil[1];
+  var soil = p.soil;
+  var rain = rainNext3();
+  var temp = S.sensors.temp.v;
+  var reasons = [], cls = "";
+  var decision, volume = 0, conf;
+
+  if(soil >= maxSoil){
+    decision = "Pas d'irrigation nécessaire";
+    conf = 0.94;
+    reasons.push({t:"Humidité du sol à "+soil.toFixed(0)+" % — au-dessus du seuil optimal de "+c.label.toLowerCase()+" ("+minSoil+"–"+maxSoil+" %).", c:""});
+    reasons.push({t:"Aucun stress hydrique détecté sur la parcelle.", c:""});
+    if(rain > 5) reasons.push({t:"Pluie attendue (~"+rain.toFixed(0)+" mm sur 3 jours) : inutile d'irriguer.", c:""});
+  } else if(soil >= minSoil - 3 && soil >= minSoil * 0.92){
+    decision = "Surveillance recommandée";
+    conf = 0.82;
+    reasons.push({t:"Humidité à "+soil.toFixed(0)+" % — proche du minimum de "+minSoil+" % pour "+c.label.toLowerCase()+".", c:"warn"});
+    reasons.push({t:"Pas d'urgence immédiate : contrôle recommandé demain matin.", c:""});
+    if(rain > 5) reasons.push({t:"Pluie attendue (~"+rain.toFixed(0)+" mm) : cela peut suffire.", c:""});
+  } else {
+    var deficit = minSoil - soil;
+    volume = Math.round(p.area * deficit * c.k);
+    decision = "Irrigation urgente";
+    conf = 0.95;
+    reasons.push({t:"Humidité du sol à "+soil.toFixed(0)+" % — "+deficit.toFixed(0)+" points sous le minimum de "+c.label.toLowerCase()+" ("+minSoil+" %).", c:"bad"});
+    reasons.push({t:"Volumétrie calculée : déficit × superficie × coefficient cultural ("+c.k+" m³/ha/pt).", c:""});
+    if(rain > 10){
+      reasons.push({t:"Mais ~"+rain.toFixed(0)+" mm de pluie attendus sur 3 jours : si confirmé, réduire la dose de moitié.", c:"warn"});
+    } else {
+      reasons.push({t:"Pas de pluie significative prévue : aucune compensation naturelle.", c:""});
+    }
+    if(temp > 33) reasons.push({t:"Température élevée ("+temp.toFixed(1)+" °C) : évapotranspiration forte, irriguer tôt le matin ou après 17 h.", c:"warn"});
+  }
+
+  // rendu
+  var vic = decision.indexOf("urgente")>=0 ? "🚨" : (decision.indexOf("Surveillance")>=0 ? "👀" : "✅");
+  var vcol = decision.indexOf("urgente")>=0 ? "var(--danger)" : (decision.indexOf("Surveillance")>=0 ? "var(--warn)" : "var(--acc2)");
+  $("irrVerdict").innerHTML = '<div class="vic">'+vic+'</div>' +
+    '<b style="color:'+vcol+'">'+decision+'</b>' +
+    '<p>'+esc(p.name)+' · '+c.label+' · '+p.area.toFixed(1)+' ha</p>';
+  var stats = '<div class="irr-stat"><b>'+soil.toFixed(0)+'%</b><span>humidité sol</span></div>' +
+    '<div class="irr-stat"><b>'+(volume>0? volume+' m³':'—')+'</b><span>volume d\'eau</span></div>' +
+    '<div class="irr-stat"><b>'+(rain>0? '~'+rain.toFixed(0)+' mm':'0 mm')+'</b><span>pluie 3 jours</span></div>';
+  $("irrStats").innerHTML = stats;
+  $("irrConf").style.display = "block";
+  var confPct = Math.round(conf*100);
+  $("confBar").style.width = confPct+"%";
+  $("confVal").textContent = confPct+"%";
+  $("irrReasons").innerHTML = reasons.map(function(r){
+    return '<li class="'+r.c+'">'+esc(r.t)+'</li>';
+  }).join("");
+  var btn = $("irrBtn");
+  if(volume > 0){
+    btn.style.display = "flex";
+    btn.textContent = "💧 Planifier "+volume+" m³";
+  } else {
+    btn.style.display = "none";
+  }
+  window._lastIrr = {plotId:id, decision:decision, volume:volume, conf:confPct, reasons:reasons, soil:soil, rain:rain, time:Date.now()};
+  if(!silent && window.Android){ /* rien */ }
+}
+function applyIrrigation(){
+  if(!window._lastIrr || !window._lastIrr.volume) return;
+  var a = window._lastIrr;
+  var p = S.plots.find(function(x){ return x.id===a.plotId; });
+  S.irrHistory.unshift({
+    plot:p ? p.name : "—", volume:a.volume, soil:a.soil,
+    conf:a.conf, time:Date.now()
+  });
+  if(S.irrHistory.length > 12) S.irrHistory.pop();
+  p.soil = Math.min(CROPS[p.crop].soil[1], p.soil + a.volume/(p.area*CROPS[p.crop].k));
+  p.health = Math.min(98, p.health + 3);
+  S.alerts.unshift({
+    id:"a"+Date.now(), sev:"ok", icon:"💧",
+    t:"Irrigation planifiée — "+p.name,
+    d:a.volume+" m³ programmés. Humidité cible : "+CROPS[p.crop].soil[0]+"–"+CROPS[p.crop].soil[1]+" %.",
+    time:Date.now(), read:false
+  });
+  persist(); refreshAll(); vibrate(40);
+  toast("Irrigation planifiée : "+a.volume+" m³ ✓");
+}
+function renderIrrHistory(){
+  var html = S.irrHistory.map(function(h){
+    return '<div class="hist-item"><span class="hic">💧</span>' +
+      '<div class="hi"><b>'+esc(h.plot)+' — '+h.volume+' m³</b>' +
+      '<span>sol '+h.soil.toFixed(0)+' % · confiance '+h.conf+' % · '+fmtDur(Date.now()-h.time)+'</span></div></div>';
+  }).join("");
+  $("irrHistory").innerHTML = html || '<div class="empty"><div class="eic">🤖</div>Lancez une analyse pour voir l\'historique</div>';
+}
+function renderIrrigation(){
+  renderIrrPicker();
+  if(!irrSelected && S.plots.length){ irrSelected = S.plots[0].id; renderIrrPicker(); }
+  if(irrSelected) runIrrigationAnalysis(irrSelected, true);
+  renderIrrHistory();
+}
+
+/* ===================== Diagnostic (vision embarquée) ===================== */
+function analyzeImageData(data){
+  // pixels → catégories de symptômes
+  var n = data.length/4, green=0, yellow=0, brownDark=0, darkOlive=0, whiteP=0, dryBrown=0;
+  for(var i=0;i<data.length;i+=4){
+    var r=data[i]/255, g=data[i+1]/255, b=data[i+2]/255;
+    var mx=Math.max(r,g,b), mn=Math.min(r,g,b), v=mx, s=(mx-mn)/(mx||0.001);
+    var h=0;
+    if(mx!==mn){
+      if(mx===r) h=60*(((g-b)/(mx-mn))%6);
+      else if(mx===g) h=60*((b-r)/(mx-mn)+2);
+      else h=60*((r-g)/(mx-mn)+4);
+      if(h<0) h+=360;
+    }
+    if(v>0.32 && s>0.2 && h>=55 && h<=175) green++;
+    else if(s>0.3 && v>0.45 && h>=42 && h<62) yellow++;
+    else if(s>0.3 && v<0.6 && h>=2 && h<42) brownDark++;
+    else if(v<0.42 && s>=0.12 && s<0.5 && h>=42 && h<95) darkOlive++;
+    else if(s<0.16 && v>0.78) whiteP++;
+    else if(s>0.18 && s<=0.3 && h>=18 && h<45 && v>=0.45 && v<0.75) dryBrown++;
+  }
+  var pct = function(x){ return x/n*100; };
+  return {green:pct(green), yellow:pct(yellow), brownDark:pct(brownDark), darkOlive:pct(darkOlive), white:pct(whiteP), dryBrown:pct(dryBrown)};
+}
+function classify(stats){
+  var anomalies = stats.yellow + stats.brownDark + stats.darkOlive + stats.white + stats.dryBrown;
+  var cap = function(x){ return Math.round(Math.max(58, Math.min(93, x))); };
+  // 1) symptômes francs — ratios absolus d'abord
+  if (stats.white >= 6)
+    return {disease:"oidium", conf: cap(62 + stats.white*2)};
+  if (stats.darkOlive >= 10 && stats.darkOlive >= stats.brownDark)
+    return {disease:"mildiou", conf: cap(64 + stats.darkOlive*1.5)};
+  if (stats.brownDark >= 10)
+    return {disease: (stats.brownDark >= (stats.darkOlive||1)*1.4 ? "rouille" : "anthracnose"),
+            conf: cap(63 + stats.brownDark*1.4)};
+  if (stats.yellow >= 8)
+    return {disease:"chlorose", conf: cap(64 + stats.yellow*1.3)};
+  if (stats.dryBrown >= 25 || (stats.green < 30 && stats.dryBrown >= 12))
+    return {disease:"stress", conf: cap(66 + stats.dryBrown*0.8)};
+  // 2) feuillage majoritairement sain
+  if (stats.green >= 72 && anomalies < 10)
+    return {disease:"sain", conf: cap(70 + stats.green*0.3)};
+  // 3) cas ambigus — score relatif pondéré
+  var r = [];
+  r.push({d:"stress", s: stats.dryBrown*2.2 + (stats.green<25?18:0)});
+  r.push({d:"mildiou", s: stats.darkOlive*3.1 + stats.brownDark*0.9});
+  r.push({d:"rouille", s: stats.brownDark*2.6 + stats.yellow*0.7});
+  r.push({d:"anthracnose", s: stats.brownDark*2.2 + stats.darkOlive*1.1});
+  r.push({d:"chlorose", s: stats.yellow*3.0});
+  r.push({d:"oidium", s: stats.white*3.4});
+  r.push({d:"sain", s: stats.green*1.1});
+  r.sort(function(a,b){ return b.s-a.s; });
+  var top = r[0];
+  var total = r.reduce(function(a,x){ return a+Math.max(x.s,0); },0) || 1;
+  return {disease:top.d, conf: cap(55 + top.s/total*38)};
+}
+function showDiagnosis(diseaseKey, conf, imgSrc){
+  var D = DISEASES[diseaseKey];
+  $("dic").textContent = D.emoji;
+  $("dTitle").textContent = D.name;
+  var sev = $("dSev");
+  sev.textContent = D.sev;
+  sev.style.background = diseaseKey==="sain" ? "rgba(34,197,94,.14)" : (D.sevCls==="bad" ? "rgba(239,68,68,.15)" : "rgba(245,158,11,.15)");
+  sev.style.color = diseaseKey==="sain" ? "var(--acc2)" : (D.sevCls==="bad" ? "var(--danger)" : "var(--warn)");
+  $("dConf").textContent = conf + "%";
+  $("dDesc").textContent = D.desc;
+  $("dTreat").textContent = D.treat;
+  $("diagResult").style.display = "block";
+  $("diagResult").scrollIntoView({behavior:"smooth", block:"nearest"});
+  S.diagHistory.unshift({d:diseaseKey, conf:conf, time:Date.now(), src:imgSrc||null});
+  if(S.diagHistory.length > 10) S.diagHistory.pop();
+  if(diseaseKey!=="sain"){
+    S.alerts.unshift({
+      id:"a"+Date.now(), sev:"warn", icon:D.emoji,
+      t:"Diagnostic : "+D.name,
+      d:D.desc.split(". ")[0]+". Voir l'onglet Diagnostic pour le traitement.",
+      time:Date.now(), read:false
+    });
+    vibrate(80);
+  }
+  persist(); renderAlertsBadge(); renderDiagHistory();
+}
+function handleImage(file){
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function(){
+    var cv = document.createElement("canvas");
+    var W = 96, H = 96;
+    cv.width=W; cv.height=H;
+    var ctx = cv.getContext("2d");
+    ctx.drawImage(img, 0, 0, W, H);
+    var data;
+    try { data = ctx.getImageData(0,0,W,H).data; }
+    catch(e){ toast("Impossible de lire l'image"); return; }
+    var stats = analyzeImageData(data);
+    var res = classify(stats);
+    var prev = $("scanPreview");
+    prev.src = url; prev.style.display = "block";
+    $("analyzing").style.display = "block";
+    $("diagResult").style.display = "none";
+    setTimeout(function(){
+      $("analyzing").style.display = "none";
+      showDiagnosis(res.disease, res.conf, url);
+    }, 1200);
+  };
+  img.onerror = function(){ toast("Image illisible"); };
+  img.src = url;
+}
+function runDemoScan(){
+  // feuille synthétique : fond vert + taches jaunes/brunes selon scénario aléatoire
+  var cv = document.createElement("canvas"); cv.width=200; cv.height=200;
+  var ctx = cv.getContext("2d");
+  var scenario = ["mildiou","chlorose","sain"][Math.floor(Math.random()*3)];
+  ctx.fillStyle = scenario==="sain" ? "#2e7d32" : "#388e3c";
+  ctx.fillRect(0,0,200,200);
+  // nervures
+  ctx.strokeStyle = "rgba(255,255,255,.15)"; ctx.lineWidth=3;
+  for(var i=0;i<5;i++){ ctx.beginPath(); ctx.moveTo(10+i*40,0); ctx.lineTo(10+i*40,200); ctx.stroke(); }
+  var colors = scenario==="mildiou" ? ["#3e4a2a","#46562e","#35402a"] :
+               scenario==="chlorose" ? ["#e6c34a","#d9b23c","#f0d060"] : ["#2f8038","#3a9142"];
+  for(var k=0;k<(scenario==="sain"?6:(scenario==="chlorose"?34:40));k++){
+    ctx.fillStyle = colors[Math.floor(Math.random()*colors.length)];
+    var x=Math.random()*190, y=Math.random()*190, rr=4+Math.random()*11;
+    ctx.beginPath(); ctx.arc(x,y,rr,0,6.283); ctx.fill();
+  }
+  var data = ctx.getImageData(0,0,200,200).data;
+  var stats = analyzeImageData(data);
+  var res = classify(stats);
+  var prev = $("scanPreview");
+  prev.src = cv.toDataURL(); prev.style.display="block";
+  $("analyzing").style.display="block";
+  $("diagResult").style.display="none";
+  setTimeout(function(){
+    $("analyzing").style.display="none";
+    showDiagnosis(res.disease, res.conf, prev.src);
+    toast("Scan démo : feuille synthétique analysée");
+  }, 1100);
+}
+function renderDiagHistory(){
+  var html = S.diagHistory.map(function(h){
+    var D = DISEASES[h.d];
+    return '<div class="hist-item"><span class="hic">'+D.emoji+'</span>' +
+      '<div class="hi"><b>'+D.name+' · '+h.conf+'%</b>' +
+      '<span>'+fmtDur(Date.now()-h.time)+'</span></div></div>';
+  }).join("");
+  $("diagHistory").innerHTML = html || '<div class="empty"><div class="eic">🔬</div>Aucun diagnostic pour le moment</div>';
+}
+
+/* ===================== Marché ===================== */
+function renderMarket(){
+  var html = S.market.map(function(m){
+    var meta = MARKET_ITEMS.find(function(x){ return x.id===m.id; });
+    var h = m.hist, last = h[h.length-1];
+    var prev = h[h.length-4] || h[0];
+    var change = (last-prev)/prev*100;
+    var cls = change > 0.5 ? "up" : (change < -0.5 ? "down" : "flat");
+    var arrow = cls==="up" ? "▲" : (cls==="down" ? "▼" : "▬");
+    var advice = change > 3 ? '<span class="mk-advice up">💡 Bon moment pour vendre</span>' :
+                 (change < -3 ? '<span class="mk-advice down">💡 Attendre une remontée</span>' : "");
+    return '<div class="mk"><div class="mkc">'+meta.e+'</div>' +
+      '<div class="mki"><b>'+meta.n+'</b><span>7 derniers jours</span>'+advice+'</div>' +
+      '<canvas id="mk-'+m.id+'"></canvas>' +
+      '<div class="mkp"><b>'+last+' F</b><span class="'+cls+'">'+arrow+' '+Math.abs(change).toFixed(1)+'%</span></div></div>';
+  }).join("");
+  $("marketList").innerHTML = html;
+  S.market.forEach(function(m){
+    var cv = $("mk-"+m.id); if(!cv) return;
+    var ctx = dprCanvas(cv, 74, 30);
+    sparkMk(ctx, m.hist, 74, 30);
+  });
+}
+function sparkMk(ctx, data, w, h){
+  ctx.clearRect(0,0,w,h);
+  var mn = Math.min.apply(null,data), mx = Math.max.apply(null,data);
+  if(mx-mn<1) mx=mn+1;
+  var up = data[data.length-1] >= data[0];
+  var col = up ? "#22c55e" : "#ef4444";
+  ctx.beginPath();
+  data.forEach(function(v,i){
+    var x = i/(data.length-1)*w, y = h-3-(v-mn)/(mx-mn)*(h-7);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle = col; ctx.lineWidth=1.8; ctx.lineJoin="round"; ctx.stroke();
+  ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath();
+  ctx.fillStyle = col+"22"; ctx.fill();
+}
+function stepMarket(){
+  S.market.forEach(function(m){
+    var last = m.hist[m.hist.length-1];
+    m.hist.push(+Math.max(50, last + (Math.random()-0.48)*last*0.025).toFixed(0));
+    if(m.hist.length>12) m.hist.shift();
+  });
+  persist();
+}
+
+/* ===================== Alertes ===================== */
+function alertSevCls(sev){ return "a-"+sev; }
+function renderAlerts(){
+  var html = S.alerts.map(function(a){
+    var isUnread = !a.read;
+    return '<div class="alert '+alertSevCls(a.sev)+'" style="'+(isUnread? 'border-color:rgba(34,197,94,.35)':'opacity:.75')+'">' +
+      '<div class="aic">'+a.icon+'</div>' +
+      '<div class="ai"><b>'+esc(a.t)+'</b><p>'+esc(a.d)+'</p><span>'+fmtDur(Date.now()-a.time)+'</span></div>' +
+      (isUnread ? '<button class="read" onclick="markRead(\''+a.id+'\')">Lu</button>' : '') +
+    '</div>';
+  }).join("");
+  $("alertsList").innerHTML = html || '<div class="empty"><div class="eic">🔔</div>Aucune alerte</div>';
+  $("homeAlerts").innerHTML = S.alerts.slice(0,3).map(function(a){
+    return '<div class="alert '+alertSevCls(a.sev)+'"><div class="aic">'+a.icon+'</div>' +
+      '<div class="ai"><b>'+esc(a.t)+'</b><p>'+esc(a.d)+'</p><span>'+fmtDur(Date.now()-a.time)+'</span></div></div>';
+  }).join("") || '<div class="empty"><div class="eic">🔔</div>Aucune alerte</div>';
+  renderAlertsBadge();
+}
+function renderAlertsBadge(){
+  var n = S.alerts.filter(function(a){ return !a.read; }).length;
+  var b = $("bellBadge");
+  if(n>0){ b.style.display="grid"; b.textContent = n>9? "9+" : n; }
+  else b.style.display="none";
+}
+function markRead(id){
+  var a = S.alerts.find(function(x){ return x.id===id; });
+  if(a){ a.read=true; persist(); renderAlerts(); }
+}
+function markAllRead(){
+  S.alerts.forEach(function(a){ a.read=true; });
+  persist(); renderAlerts(); toast("Alertes marquées comme lues ✓");
+}
+
+/* Moteur d'alertes automatiques */
+var lastAutoAlert = {};
+function checkAutoAlerts(){
+  if(!S.settings.alerts) return;
+  var now = Date.now();
+  var rules = [];
+  S.plots.forEach(function(p){
+    var c = CROPS[p.crop];
+    if(p.soil < c.soil[0] - 6){
+      rules.push({key:"dry-"+p.id, sev:"bad", icon:"💧", t:"Irrigation urgente — "+p.name,
+        d:"Humidité du sol à "+p.soil.toFixed(0)+" % (minimum "+c.label+" : "+c.soil[0]+" %). Ouvrez l'onglet Irrigation."});
+    }
+    if(p.ph < 5.4 || p.ph > 7.6){
+      rules.push({key:"ph-"+p.id, sev:"warn", icon:"⚗️", t:"pH hors plage — "+p.name,
+        d:"pH mesuré à "+p.ph.toFixed(1)+". Optimal : 5,8–7,2. Correction recommandée (chaux ou matière organique)."});
+    }
+  });
+  var t = S.sensors.temp.v;
+  if(t > 35) rules.push({key:"heat", sev:"warn", icon:"🌡️", t:"Pic de chaleur — "+t.toFixed(1)+" °C",
+    d:"Risque de stress thermique. Irriguer tôt le matin, pailler les sols nus."});
+  rules.forEach(function(r){
+    if(lastAutoAlert[r.key] && now - lastAutoAlert[r.key] < 6*3600e3) return;
+    lastAutoAlert[r.key] = now;
+    S.alerts.unshift({id:"a"+now+Math.random().toString(36).slice(2,6), sev:r.sev, icon:r.icon, t:r.t, d:r.d, time:now, read:false});
+    vibrate(60);
+    if(window.Android && Android.toast) Android.toast("AgriSmart : " + r.t);
+  });
+  if(S.alerts.length > 30) S.alerts.length = 30;
+  persist();
+}
+
+/* ===================== Profil & réglages ===================== */
+function fillProfileForm(){
+  $("inFarm").value = S.farm.farmName || "";
+  var sel = $("inRegion");
+  sel.innerHTML = Object.keys(REGIONS).map(function(k){
+    return '<option value="'+k+'"'+(k===S.farm.region?' selected':'')+'>'+k+' ('+REGIONS[k].city+')</option>';
+  }).join("");
+  $("swDark").classList.toggle("on", S.settings.dark);
+  $("swLive").classList.toggle("on", S.settings.live);
+  $("swAlerts").classList.toggle("on", S.settings.alerts);
+  var ha = S.plots.reduce(function(a,p){ return a+p.area; },0);
+  $("pfName").textContent = S.farm.name;
+  $("pfRegion").textContent = S.farm.region + ", Bénin · " + S.plots.length + " parcelles · " + ha.toFixed(1).replace(".",",") + " ha";
+}
+function saveProfile(){
+  S.farm.farmName = $("inFarm").value.trim() || S.farm.farmName;
+  var newRegion = $("inRegion").value;
+  var regionChanged = newRegion !== S.farm.region;
+  S.farm.region = newRegion;
+  persist();
+  renderWeather(); fillProfileForm(); refreshHeader();
+  toast("Profil enregistré ✓");
+  if(regionChanged){ toast("Nouvelle région : "+newRegion+" — météo mise à jour"); fetchWeather(); }
+}
+function toggleTheme(){
+  S.settings.dark = !S.settings.dark;
+  persist(); applyTheme(); fillProfileForm();
+}
+function toggleLive(){
+  S.settings.live = !S.settings.live;
+  persist(); fillProfileForm();
+  toast(S.settings.live ? "Capteurs temps réel activés" : "Capteurs temps réel en pause");
+}
+function toggleAlertsSetting(){
+  S.settings.alerts = !S.settings.alerts;
+  persist(); fillProfileForm();
+}
+function applyTheme(){
+  document.documentElement.setAttribute("data-theme", S.settings.dark ? "dark" : "light");
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content", S.settings.dark ? "#0b1512" : "#f2f7f3");
+}
+function refreshHeader(){
+  $("hdFarm").textContent = (S.farm.farmName||"Ma ferme") + " — " + S.farm.region;
+}
+
+/* ===================== Boucle live & init ===================== */
+var tick = 0;
+function liveLoop(){
+  if(!S.settings.live) return;
+  tick++;
+  stepSensors();
+  renderSensors();
+  drawMainChart();
+  if(tick % 6 === 0){ // toutes les ~30 s
+    checkAutoAlerts();
+    renderPlots();
+    renderAlertsBadge();
+    if(irrSelected && $("screen-irrigation").classList.contains("active")){
+      runIrrigationAnalysis(irrSelected, true);
+    }
+  }
+}
+function refreshAll(){
+  renderSensors(); drawMainChart(); renderPlots(); renderIrrigation();
+  renderMarket(); renderAlerts(); renderDiagHistory(); renderWeather(); refreshHeader();
+}
+function init(){
+  loadState();
+  applyTheme();
+  $("fileInput").addEventListener("change", function(e){
+    if(e.target.files && e.target.files[0]) handleImage(e.target.files[0]);
+    e.target.value = "";
+  });
+  $("plotModal").addEventListener("click", function(e){ if(e.target===this) closeModal(); });
+  refreshAll();
+  fillProfileForm();
+  // météo : réelle si en ligne, sinon simulée
+  fetchWeather();
+  setTimeout(function(){ if(!S.lastWx) renderWeather(); }, 2500);
+  setInterval(liveLoop, 5000);
+  // relance météo toutes les 10 min
+  setInterval(fetchWeather, 600000);
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
