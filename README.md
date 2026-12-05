@@ -82,4 +82,4 @@ Le workflow GitHub Actions (`.github/workflows/build-apk.yml`) compile et signe 
 
 ## 🤝 Équipe & licence
 
-Projet de hackathon — dépôt [KajarnakLOKOSSOU2008/AGRI_SMART](https://github.com/KajarnakLOKOSSOU2008/AGRI_SMART). Licence MIT (voir [LICENSE](LICENSE)).
+Projet de hackathon — dépôt [KajarnakLOKOSSOU2008/AGRI_SMART](https://github.com/KajarnakLOKOSSOU2008/AGRI_SMART). 
